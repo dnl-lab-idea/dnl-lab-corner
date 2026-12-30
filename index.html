@@ -78,7 +78,7 @@ header h1{display:flex;align-items:center;gap:10px}header h1 img{width:46px;heig
 </section>
 <footer>
 <div class="lab"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8v6.5L7.5 23a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L20 14.5V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="2.3" fill="#ff5a1f"/></svg><span><b>Dnl<i>.</i> Lab</b> <em>idea</em></span></div>
-<div>R3 · Dnl. Lab Corner<br><a href="mailto:dnl.lab.idea@gmail.com">dnl.lab.idea@gmail.com</a></div>
+<div>R4 · Dnl. Lab Corner<br><a href="mailto:dnl.lab.idea@gmail.com">dnl.lab.idea@gmail.com</a></div>
 </footer>
 </main>
 <script>
@@ -122,8 +122,14 @@ if(!L.includes(lang))lang="it";
 const $=id=>document.getElementById(id),t=k=>T[k][L.indexOf(lang)];
 const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss");
 let view="home";
+// conta i tocchi su Apri e Scarica: nessun dato personale, solo +1; i totali li legge solo Dnl. Lab
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const FS="projects/spese-condivise-37fed/databases/(default)/documents";
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-c]");if(!a)return;
+fetch("https://firestore.googleapis.com/v1/"+FS+":commit?key=AIzaSyB5mn-KBBAObE2XM_IyvWE45x_I0U_SZWs",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},
+body:JSON.stringify({writes:[{update:{name:FS+"/dnl_contatori/"+a.dataset.id},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:a.dataset.c,increment:{integerValue:"1"}}]}]})}).catch(()=>{})});
 function card(a){const i=L.indexOf(lang);
-const act=(a.url?`<a class="key" href="${a.url}" target="_blank" rel="noopener">${t("open")}</a>`:"")+(a.play?`<a class="key" href="${a.play}" target="_blank" rel="noopener">${t("store")}</a>`:`<span class="soon">${t(a.url?"storesoon":"soon")}</span>`);
+const act=(a.url?`<a class="key" href="${a.url}" data-c="apri" data-id="${slug(a.name)}" target="_blank" rel="noopener">${t("open")}</a>`:"")+(a.play?`<a class="key" href="${a.play}" data-c="scarica" data-id="${slug(a.name)}" target="_blank" rel="noopener">${t("store")}</a>`:`<span class="soon">${t(a.url?"storesoon":"soon")}</span>`);
 return `<div class="app"><div class="top">${a.img?`<img class="ico" src="${a.img}" alt="">`:`<div class="ico" style="background:${CATS[a.cat]}"><svg viewBox="0 0 32 32">${ICON[a.icon]}</svg></div>`}<div><b>${a.name}</b><p>${a.d[i]}</p></div></div><div class="tags">${a.h[i].split(" ").map(h=>`<button data-h="${h}">#${h}</button>`).join("")}</div><div class="act">${act}</div></div>`}
 function results(){const i=L.indexOf(lang);let found;
 if(view==="search"){const words=norm($("q").value).replace(/#/g," ").split(/\s+/).filter(Boolean);
